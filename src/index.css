@@ -4,49 +4,53 @@
 
 :root {
   color-scheme: dark;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-html {
-  scroll-behavior: smooth;
+html,
+body,
+#root {
+  height: 100%;
 }
 
 body {
-  @apply bg-gray-900 font-[Inter];
+  @apply bg-slate-950 font-sans text-slate-100 antialiased;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  touch-action: manipulation;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
+/* Portrait game frame — centers a phone-sized column on larger screens. */
+.game-frame {
+  @apply relative mx-auto flex h-full w-full max-w-[480px] flex-col overflow-hidden;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(249, 115, 22, 0.15), transparent 60%),
+    linear-gradient(180deg, #0f172a 0%, #020617 100%);
 }
 
-::-webkit-scrollbar-track {
-  @apply bg-gray-900;
+/* Hide scrollbars inside panels but keep scrolling. */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-::-webkit-scrollbar-thumb {
-  @apply bg-purple-500 rounded-full;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-purple-600;
-}
-
-/* Gradient text */
-.gradient-text {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600;
-}
-
-/* Glass effect */
 .glass {
-  @apply bg-white/10 backdrop-blur-lg;
+  @apply border border-white/10 bg-white/5 backdrop-blur-md;
 }
 
-/* Button hover effect */
-.hover-effect {
-  @apply transition-all duration-300 hover:scale-105;
+.btn-press {
+  @apply transition-transform active:scale-95;
 }
 
-/* Card hover effect */
-.card-hover {
-  @apply transition-all duration-300 hover:translate-y-[-5px] hover:shadow-lg;
+.reduce-motion * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.large-tap button {
+  min-height: 48px;
 }
