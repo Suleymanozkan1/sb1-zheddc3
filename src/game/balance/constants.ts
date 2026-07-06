@@ -15,7 +15,7 @@ export const BALANCE = {
   minSpawnIntervalSec: 1.6,
   reputationSpawnBoost: 0.12, // each star tightens interval by this fraction
   queueMax: 8,
-  seatDecisionSec: 2.2, // time to browse menu after being seated
+  seatDecisionSec: 1.8, // time to browse menu after being seated
   eatDurationSec: 6, // base eating time
   patienceWalkoutPenalty: 6, // reputation-ish points lost via bad review on walkout
 

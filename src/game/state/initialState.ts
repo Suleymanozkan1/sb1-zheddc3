@@ -1,6 +1,7 @@
 import { BALANCE } from '../balance/constants';
 import { xpForLevel } from '../balance/progression';
 import { ACHIEVEMENTS } from '../data/achievements';
+import { type Difficulty, difficultyMod } from '../data/difficulty';
 import { INGREDIENTS } from '../data/ingredients';
 import { QUESTS } from '../data/quests';
 import { RECIPES } from '../data/recipes';
@@ -12,8 +13,9 @@ const STARTING_STOCK: Record<string, number> = {
   mushroom: 10, pepper: 10, onion: 12, olive: 10,
 };
 
-export function createInitialState(): GameState {
+export function createInitialState(difficulty: Difficulty = 'normal'): GameState {
   const now = Date.now();
+  const mod = difficultyMod(difficulty);
 
   const inventory: Record<string, InventoryItem> = {};
   for (const ing of INGREDIENTS) {
@@ -24,19 +26,21 @@ export function createInitialState(): GameState {
     };
   }
 
-  const tables: Table[] = Array.from({ length: 3 }, (_, i) => ({
+  const tables: Table[] = Array.from({ length: mod.startTables }, (_, i) => ({
     id: i, status: 'free', customerId: null,
   }));
-  const ovens: Oven[] = [{ id: 0, status: 'idle', orderId: null, bakeProgress: 0 }];
+  const ovens: Oven[] = Array.from({ length: mod.startOvens }, (_, i) => ({
+    id: i, status: 'idle', orderId: null, bakeProgress: 0,
+  }));
 
   const startRecipes = RECIPES.filter((r) => r.unlockLevel <= 1).map((r) => r.id);
 
   return {
     version: 1,
     meta: { createdAt: now, lastSaved: now, lastRealTime: now },
-    settings: { muted: false, reducedMotion: false, largeTap: false, speed: 1, paused: false },
+    settings: { muted: false, reducedMotion: false, largeTap: false, speed: 1, paused: false, difficulty },
     time: { day: 1, dayTime: 0, phase: 'breakfast', isOpen: true, gameSeconds: 0 },
-    wallet: { cash: BALANCE.startingCash, gems: BALANCE.startingGems, xp: 0, level: 1, xpToNext: xpForLevel(1) },
+    wallet: { cash: mod.startCash, gems: BALANCE.startingGems, xp: 0, level: 1, xpToNext: xpForLevel(1) },
     stats: {
       lifetimeRevenue: 0, customersServed: 0, pizzasMade: 0, perfectPizzas: 0,
       goldenPizzas: 0, walkouts: 0, daysOperated: 0,
@@ -51,7 +55,7 @@ export function createInitialState(): GameState {
       districtId: 'oldtown',
       tables,
       ovens,
-      prepSlots: 1,
+      prepSlots: mod.startPrep,
       decorTheme: 'italian',
     },
     queue: [],

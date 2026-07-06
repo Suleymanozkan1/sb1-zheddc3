@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { ACHIEVEMENTS } from '../../game/data/achievements';
+import { DIFFICULTIES, type Difficulty } from '../../game/data/difficulty';
 import { DISTRICTS, DISTRICT_MAP } from '../../game/data/districts';
 import { QUEST_MAP } from '../../game/data/quests';
 import { fx } from '../../game/engine/emitter';
 import { getStore, state } from '../../game/state/store';
-import { canOpenDistrict, openDistrict } from '../../game/systems/actions';
+import { canOpenDistrict, openDistrict, setDifficulty } from '../../game/systems/actions';
 import { claimQuest } from '../../game/systems/quests';
 import { resetGame } from '../../game/save/saveSystem';
 import { useTick } from '../../hooks/useStore';
@@ -215,8 +216,35 @@ function SettingsTab() {
     ['🎬 Reduced Motion', 'reducedMotion', s.settings.reducedMotion],
     ['👆 Large Tap Targets', 'largeTap', s.settings.largeTap],
   ];
+  const difficulty = s.settings.difficulty;
+  const diffMod = DIFFICULTIES[difficulty];
   return (
     <div className="flex flex-col gap-2">
+      <div className="glass rounded-2xl p-3">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-sm font-black">🎚️ Difficulty</span>
+          <span className="text-[11px] text-brand-300">{diffMod.label}</span>
+        </div>
+        <div className="flex gap-1 rounded-xl bg-black/30 p-1">
+          {(Object.keys(DIFFICULTIES) as Difficulty[]).map((id) => (
+            <button
+              key={id}
+              onClick={() => act(setDifficulty, id)}
+              className={`btn-press flex-1 rounded-lg py-1.5 text-xs font-bold ${
+                difficulty === id ? 'bg-brand-500 text-white' : 'text-white/60'
+              }`}
+            >
+              {DIFFICULTIES[id].label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-[11px] leading-tight text-white/50">{diffMod.blurb}</p>
+        <p className="mt-1 text-[10px] text-white/35">
+          Easier modes add ovens & tables, stretch patience, and lighten costs. Switching keeps any
+          equipment you already own.
+        </p>
+      </div>
+
       {rows.map(([label, key, on]) => (
         <button
           key={key}

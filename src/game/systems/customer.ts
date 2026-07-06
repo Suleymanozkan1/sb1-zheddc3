@@ -1,6 +1,7 @@
 import { BALANCE } from '../balance/constants';
 import { clamp } from '../balance/progression';
 import { CUSTOMER_MAP } from '../data/customerTypes';
+import { difficultyMod } from '../data/difficulty';
 import { DISTRICT_MAP } from '../data/districts';
 import { recipe, RECIPE_MAP } from '../data/recipes';
 import { phaseTraffic } from '../engine/clock';
@@ -39,8 +40,9 @@ function chooseRecipe(s: GameState, typeId: string): string | null {
 export function spawnInterval(s: GameState): number {
   const buffs = aggregateBuffs(s);
   const dist = districtBonus(s);
+  const mod = difficultyMod(s.settings.difficulty);
   const traffic = phaseTraffic(s.time.phase) * popularityMultiplier(s) * buffs.spawnMul * dist.spawnMul;
-  const interval = BALANCE.baseSpawnIntervalSec / Math.max(0.15, traffic);
+  const interval = (BALANCE.baseSpawnIntervalSec * mod.spawnIntervalMul) / Math.max(0.15, traffic);
   return clamp(interval, BALANCE.minSpawnIntervalSec, 30);
 }
 
@@ -56,6 +58,7 @@ export function tickSpawns(s: GameState, dt: number): void {
   if (!recipeId) return;
   const price = recipe(recipeId).price;
   const c = makeCustomer(type.id, recipeId, price);
+  c.patienceMax *= difficultyMod(s.settings.difficulty).patienceMul;
   s.queue.push(c);
   fx.sfx('seat', 0.4);
 }
@@ -98,7 +101,7 @@ function completePayment(s: GameState, c: Customer): void {
   const quality = c.servedQuality ?? 0.7;
   const bill = r.price;
   const registerBonus = 1 + (s.upgrades['register'] ?? 0) * 0.1;
-  const tipMul = aggregateBuffs(s).tipMul * districtBonus(s).tipMul * registerBonus;
+  const tipMul = aggregateBuffs(s).tipMul * districtBonus(s).tipMul * registerBonus * difficultyMod(s.settings.difficulty).tipMul;
   const tip = bill * BALANCE.tipMaxFrac * def.tipTendency * quality * tipMul * (c.vip ? 1.5 : 1);
 
   addCash(s, bill);
@@ -120,8 +123,9 @@ function completePayment(s: GameState, c: Customer): void {
 }
 
 export function tickCustomers(s: GameState, dt: number): void {
-  const waiterSpeed = hasStaff(s, 'waiter') ? bestSpeed(s, 'waiter', 1) : 1;
-  const paySpeed = (hasStaff(s, 'cashier') ? bestSpeed(s, 'cashier', 1) : 0.6) * managerBoost(s);
+  const mod = difficultyMod(s.settings.difficulty);
+  const waiterSpeed = (hasStaff(s, 'waiter') ? bestSpeed(s, 'waiter', 1) : 1) * mod.serviceSpeedMul;
+  const paySpeed = (hasStaff(s, 'cashier') ? bestSpeed(s, 'cashier', 1) : 0.6) * managerBoost(s) * mod.serviceSpeedMul;
 
   // Auto-seat with a waiter on staff.
   if (hasStaff(s, 'waiter')) {

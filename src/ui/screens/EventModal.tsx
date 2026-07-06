@@ -1,6 +1,6 @@
 import { EVENT_MAP } from '../../game/data/events';
 import { state } from '../../game/state/store';
-import { resolveEvent } from '../../game/systems/events';
+import { effectiveEventCost, resolveEvent } from '../../game/systems/events';
 import { useStore } from '../../hooks/useStore';
 import { act } from '../act';
 import { fmtCash } from '../format';
@@ -28,7 +28,8 @@ export function EventModal() {
         <p className="mt-1 text-sm text-white/60">{def.body}</p>
         <div className="mt-4 flex flex-col gap-2">
           {def.choices.map((c, i) => {
-            const tooPoor = !!c.cost && c.cost > cash;
+            const cost = effectiveEventCost(state(), c.cost);
+            const tooPoor = cost > cash;
             return (
               <Button
                 key={i}
@@ -38,7 +39,7 @@ export function EventModal() {
                 onClick={() => act(resolveEvent, pending, i)}
               >
                 {c.label}
-                {tooPoor && <span className="ml-1 text-[10px]">(need {fmtCash(c.cost!)})</span>}
+                {tooPoor && <span className="ml-1 text-[10px]">(need {fmtCash(cost)})</span>}
               </Button>
             );
           })}

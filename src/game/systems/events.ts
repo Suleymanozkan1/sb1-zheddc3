@@ -1,8 +1,15 @@
+import { difficultyMod } from '../data/difficulty';
 import { EVENTS, EVENT_MAP, type EventChoice } from '../data/events';
 import { fx } from '../engine/emitter';
 import { pickWeighted, rand } from '../factory';
 import type { GameState } from '../state/types';
 import { addCash, addGems } from './economy';
+
+/** A choice's cash cost after the current difficulty discount (rounded). */
+export function effectiveEventCost(s: GameState, cost: number | undefined): number {
+  if (!cost) return 0;
+  return Math.round(cost * difficultyMod(s.settings.difficulty).eventCostMul);
+}
 
 export interface BuffTotals { spawnMul: number; tipMul: number; qualityMul: number }
 
@@ -41,13 +48,14 @@ export function resolveEvent(s: GameState, eventId: string, choiceIndex: number)
   const choice: EventChoice = def.choices[choiceIndex];
   if (!choice) { s.events.pending = null; return; }
 
-  if (choice.cost && choice.cost > 0) {
-    if (s.wallet.cash < choice.cost) {
+  const cost = effectiveEventCost(s, choice.cost);
+  if (cost > 0) {
+    if (s.wallet.cash < cost) {
       fx.toast('Not enough cash for that.', 'bad', '💸');
       return; // let them pick another option
     }
-    s.wallet.cash -= choice.cost;
-    s.finance.todayExpenses += choice.cost;
+    s.wallet.cash -= cost;
+    s.finance.todayExpenses += cost;
   }
 
   const eff = choice.effect;

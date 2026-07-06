@@ -1,6 +1,7 @@
 import { BALANCE } from '../balance/constants';
 import { clamp } from '../balance/progression';
 import { CUSTOMER_MAP } from '../data/customerTypes';
+import { difficultyMod } from '../data/difficulty';
 import { fx } from '../engine/emitter';
 import { chance, uid } from '../factory';
 import type { Customer, GameState } from '../state/types';
@@ -54,11 +55,13 @@ export function recordServed(s: GameState, c: Customer, quality: number): number
 
 export function recordWalkout(s: GameState, c: Customer): void {
   const def = CUSTOMER_MAP[c.typeId];
+  const repMul = difficultyMod(s.settings.difficulty).walkoutRepMul;
   s.stats.walkouts += 1;
-  sample(s, 1);
-  s.reputation.sub.speed = clamp(s.reputation.sub.speed - 0.05);
-  s.reputation.trending = Math.max(0, s.reputation.trending - 0.3);
-  if (chance(def.reviewTendency * 0.8 + 0.2)) pushReview(s, def.label, chance(0.5) ? 1 : 2);
+  // Softer difficulties make a walkout count as a less catastrophic rating & leave fewer bad reviews.
+  sample(s, clamp(1 + (1 - repMul) * 3, 1, 5));
+  s.reputation.sub.speed = clamp(s.reputation.sub.speed - 0.05 * repMul);
+  s.reputation.trending = Math.max(0, s.reputation.trending - 0.3 * repMul);
+  if (chance((def.reviewTendency * 0.8 + 0.2) * repMul)) pushReview(s, def.label, chance(0.5) ? 1 : 2);
   fx.sfx('walkout');
   fx.float('😠', 'bad');
 }

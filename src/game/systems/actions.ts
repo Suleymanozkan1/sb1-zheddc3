@@ -1,9 +1,31 @@
 import { upgradeCost } from '../balance/progression';
+import { type Difficulty, difficultyMod } from '../data/difficulty';
 import { DISTRICT_MAP } from '../data/districts';
 import { UPGRADE_MAP } from '../data/upgrades';
 import { fx } from '../engine/emitter';
 import type { GameState } from '../state/types';
 import { spend } from './economy';
+
+/**
+ * Switch difficulty. Live multipliers take effect next tick; equipment is topped up to the new
+ * tier's minimums (never removed) so choosing an easier mode immediately grants the extra
+ * oven/table/prep. `upgrades` levels are left untouched — this only ensures a baseline.
+ */
+export function setDifficulty(s: GameState, id: Difficulty): boolean {
+  if (s.settings.difficulty === id) return false;
+  s.settings.difficulty = id;
+  const mod = difficultyMod(id);
+  while (s.restaurant.ovens.length < mod.startOvens) {
+    s.restaurant.ovens.push({ id: s.restaurant.ovens.length, status: 'idle', orderId: null, bakeProgress: 0 });
+  }
+  while (s.restaurant.tables.length < mod.startTables) {
+    s.restaurant.tables.push({ id: s.restaurant.tables.length, status: 'free', customerId: null });
+  }
+  if (s.restaurant.prepSlots < mod.startPrep) s.restaurant.prepSlots = mod.startPrep;
+  fx.sfx('purchase');
+  fx.toast(`Difficulty: ${mod.label}`, 'info', '🎚️');
+  return true;
+}
 
 export function nextUpgradeCost(s: GameState, id: string): number {
   const def = UPGRADE_MAP[id];

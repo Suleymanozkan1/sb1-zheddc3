@@ -1,5 +1,7 @@
 /** Complete typed model of the game. The simulation mutates this in place. */
 
+import type { Difficulty } from '../data/difficulty';
+
 export type Speed = 0 | 1 | 2 | 3;
 export type DayPhase = 'breakfast' | 'lunch' | 'dinner' | 'late' | 'closed';
 
@@ -9,6 +11,7 @@ export interface Settings {
   largeTap: boolean;
   speed: Speed;
   paused: boolean;
+  difficulty: Difficulty;
 }
 
 export interface TimeState {

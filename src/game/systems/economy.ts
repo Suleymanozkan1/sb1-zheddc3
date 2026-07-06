@@ -1,5 +1,6 @@
 import { BALANCE } from '../balance/constants';
 import { xpForLevel } from '../balance/progression';
+import { difficultyMod } from '../data/difficulty';
 import { fx } from '../engine/emitter';
 import { makeApplicantPool } from '../factory';
 import type { GameState } from '../state/types';
@@ -56,7 +57,7 @@ export function endDay(s: GameState): void {
   const rent = BALANCE.baseRentPerDay + s.ownedDistricts.length * 20;
   const utilities = BALANCE.utilitiesPerDay + s.restaurant.ovens.length * 3;
   const wages = s.employees.reduce((sum, e) => sum + e.salary, 0);
-  const total = rent + utilities + wages;
+  const total = (rent + utilities + wages) * difficultyMod(s.settings.difficulty).expenseMul;
   chargeExpense(s, total);
 
   const profit = s.finance.todayRevenue - s.finance.todayExpenses;

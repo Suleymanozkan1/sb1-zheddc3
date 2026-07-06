@@ -1,5 +1,6 @@
 import { BALANCE } from '../balance/constants';
 import { clamp } from '../balance/progression';
+import { difficultyMod } from '../data/difficulty';
 import { recipe } from '../data/recipes';
 import { fx } from '../engine/emitter';
 import { chance } from '../factory';
@@ -72,7 +73,8 @@ export function serveOrder(s: GameState, orderId: string): boolean {
 }
 
 export function tickKitchen(s: GameState, dt: number): void {
-  const chefSpeed = hasStaff(s, 'chef') ? bestSpeed(s, 'chef', 1) : 0.7;
+  const mod = difficultyMod(s.settings.difficulty);
+  const chefSpeed = (hasStaff(s, 'chef') ? bestSpeed(s, 'chef', 1) : 0.7) * mod.serviceSpeedMul;
   const chefSkill = bestChefSkill(s);
   const autoServe = hasStaff(s, 'chef');
   const qMul = aggregateBuffs(s).qualityMul;
@@ -124,7 +126,7 @@ export function tickKitchen(s: GameState, dt: number): void {
         ovenQuality(s) * 0.2 +
         0.1 +
         roll;
-      let q = clamp(base * qMul);
+      let q = clamp(base * qMul + mod.qualityBonus);
       // rare golden upgrade on a high roll
       if (q >= BALANCE.quality.perfect && chance(0.12 + order.chefSkill * 0.1)) {
         q = Math.max(q, BALANCE.quality.golden);
